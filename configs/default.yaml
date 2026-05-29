@@ -1,0 +1,40 @@
+system:
+  L: 0.5
+  v_max: 2.0
+  v_min: 0.3
+  delta_max: 0.5
+  dt: 0.05
+  t_max: 30.0
+
+lyapunov:
+  k_rho: 1.0
+  k_alpha: 3.0
+
+pd:
+  kp_v: 1.2
+  kp_w: 2.5
+  kd_w: 0.4
+
+mpc:
+  N: 25
+  Q_rho: 2.0
+  Q_alpha: 5.0
+  R_v: 0.01
+  R_delta: 0.1
+  Q_rho_f: 15.0
+  Q_alpha_f: 8.0
+  maxiter: 20
+
+batch:
+  n_trials: 200
+  mpc_n_trials: 50
+  seed: 42
+
+demo:
+  ic: [3.0, 3.0, 1.0]
+
+pygame:
+  width: 800
+  height: 600
+  fps: 50
+  scale: 60
