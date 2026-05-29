@@ -50,11 +50,13 @@ def _build_controller(name: str, cfg: dict):
     return ctrl, sp
 
 
-def _run_sim(name: str, cfg: dict) -> Tuple[SimResult, object]:
+def _run_sim(name: str, cfg: dict,
+             ic: Optional[np.ndarray] = None) -> Tuple[SimResult, object]:
     ctrl, sp = _build_controller(name, cfg)
-    demo_ic = np.array(cfg.get("demo", {}).get("ic", [3.0, 3.0, 1.0]))
+    if ic is None:
+        ic = np.array(cfg.get("demo", {}).get("ic", [3.0, 3.0, 1.0]))
     print(f"Simulating {CTRL_LABEL[name]}...", end=" ", flush=True)
-    r = simulate(ctrl, demo_ic, sp)
+    r = simulate(ctrl, ic, sp)
     print(f"done  (t_goal={r.time_to_goal:.2f}s)" if not np.isnan(r.time_to_goal)
           else "done  (goal not reached)")
     return r, sp
@@ -246,6 +248,64 @@ def run_animation(ctrl_name: str) -> None:
     pygame.quit()
 
 
+ICS_FOR_GIFS = {
+    "easy": np.array([0.0,  3.0, -1.57]),   # |α₀| ≈ 0  — pointing at goal
+    "hard": np.array([3.0,  3.0,  0.0 ]),   # |α₀| ≈ π  — pointing away
+}
+
+FRAME_SKIP = 3   # render every Nth simulation step to keep GIF size reasonable
+GIF_FPS    = 15
+
+
+def record_gifs() -> None:
+    import os
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+    from PIL import Image
+
+    cfg = load_config()
+    pg  = cfg["pygame"]
+    W, H   = pg["width"], pg["height"]
+    SCALE  = float(pg["scale"])
+    CX, CY = W // 2, H // 2
+
+    pygame.init()
+    screen    = pygame.display.set_mode((W, H))
+    font      = pygame.font.SysFont("monospace", 14)
+    goal_font = pygame.font.SysFont("monospace", 48, bold=True)
+
+    out_dir = Path(__file__).parent.parent / "figures" / "animations"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    for ctrl_name in ["lyapunov", "pd", "mpc"]:
+        for ic_label, ic in ICS_FOR_GIFS.items():
+            print(f"Recording {CTRL_LABEL[ctrl_name]}/{ic_label}...", end=" ", flush=True)
+            result, sp = _run_sim(ctrl_name, cfg, ic=ic)
+
+            stop = _goal_idx_of(result) or (len(result.t) - 1)
+            frame_indices = list(range(0, stop + 1, FRAME_SKIP))
+            if stop not in frame_indices:
+                frame_indices.append(stop)
+
+            pil_frames = []
+            for idx in frame_indices:
+                show_goal = (idx == frame_indices[-1] and not np.isnan(result.time_to_goal))
+                _draw_frame(screen, result, ctrl_name, idx,
+                            CX, CY, SCALE, sp.L, font, goal_font, show_goal, W, H)
+                arr = pygame.surfarray.array3d(screen)          # (W, H, 3)
+                pil_frames.append(Image.fromarray(arr.transpose(1, 0, 2)))
+
+            out = out_dir / f"{ctrl_name}_{ic_label}.gif"
+            pil_frames[0].save(
+                out, save_all=True, append_images=pil_frames[1:],
+                loop=0, duration=int(1000 / GIF_FPS), optimize=False,
+            )
+            print(f"{len(pil_frames)} frames → {out.name}")
+
+    pygame.quit()
+    print("All GIFs saved to figures/animations/")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Bicycle stabilization animation")
     parser.add_argument(
@@ -255,5 +315,12 @@ if __name__ == "__main__":
         choices=["lyapunov", "pd", "mpc"],
         help="Controller to animate (default: lyapunov)",
     )
+    parser.add_argument(
+        "--record", action="store_true",
+        help="Record GIFs for all controllers (2 ICs each) instead of running live animation",
+    )
     args = parser.parse_args()
-    run_animation(args.controller)
+    if args.record:
+        record_gifs()
+    else:
+        run_animation(args.controller)

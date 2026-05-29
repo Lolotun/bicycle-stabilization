@@ -10,5 +10,14 @@ echo ""
 echo "=== Trajectory plots ==="
 python -m src.traj_plot
 echo ""
-echo "=== Animation ==="
+echo "=== IC grid (10 scenarios) ==="
+python -m src.traj_plot --grid
+echo ""
+echo "=== Multi-trajectory comparison ==="
+python -m src.multi_traj_plot
+echo ""
+echo "=== Record GIFs ==="
+python -m src.animate --record
+echo ""
+echo "=== Live animation ==="
 python -m src.animate

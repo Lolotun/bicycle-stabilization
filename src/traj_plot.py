@@ -151,5 +151,74 @@ def plot_trajectories() -> None:
     print(f"Saved {p2}")
 
 
+def _plot_one_ic(ax: plt.Axes, ic: np.ndarray, results, title: str) -> None:
+    ax.set_facecolor("#f7f8fa")
+    ax.set_aspect("equal")
+    ax.grid(True, alpha=0.4)
+    for name, r in zip(NAMES, results):
+        ax.plot(r.x, r.y, color=COLORS[name], linewidth=1.8, zorder=3, label=name)
+        ax.plot(r.x[0], r.y[0], "o", color=COLORS[name], markersize=6, zorder=4)
+        marker = "s" if not np.isnan(r.time_to_goal) else "x"
+        ax.plot(r.x[-1], r.y[-1], marker, color=COLORS[name], markersize=6, zorder=4)
+    ax.plot(0, 0, "k*", markersize=12, zorder=5)
+    ax.set_title(title, fontsize=9)
+    ax.set_xlabel("x (m)", fontsize=8)
+    ax.set_ylabel("y (m)", fontsize=8)
+    ax.tick_params(labelsize=7)
+
+
+def plot_ic_grid(n: int = 10, seed: int = 7) -> None:
+    cfg = load_config()
+    sp, controllers = _build_controllers(cfg)
+
+    rng = np.random.default_rng(seed)
+    ics: list = []
+    while len(ics) < n:
+        x = rng.uniform(-4.0, 4.0)
+        y = rng.uniform(-4.0, 4.0)
+        if np.sqrt(x**2 + y**2) < 1.2:
+            continue
+        th = rng.uniform(-np.pi, np.pi)
+        ics.append(np.array([x, y, th]))
+
+    fig_dir = Path(__file__).parent.parent / "figures" / "ic_grid"
+    fig_dir.mkdir(parents=True, exist_ok=True)
+
+    print(f"Generating {n} IC comparison plots → figures/ic_grid/")
+    for idx, ic in enumerate(ics):
+        results = []
+        for name, ctrl in zip(NAMES, controllers):
+            results.append(simulate(ctrl, ic, sp))
+
+        alpha0 = wrap_angle(float(np.arctan2(-ic[1], -ic[0])) - ic[2])
+        rho0 = float(np.sqrt(ic[0]**2 + ic[1]**2))
+        title = (f"IC {idx+1:02d}  x={ic[0]:.1f} y={ic[1]:.1f} θ={ic[2]:.2f}\n"
+                 f"ρ₀={rho0:.2f}  α₀={alpha0:.2f} rad")
+
+        fig, ax = plt.subplots(figsize=(5, 5))
+        fig.patch.set_facecolor("white")
+        _plot_one_ic(ax, ic, results, title)
+        handles = [plt.Line2D([0], [0], color=COLORS[n], linewidth=2, label=n) for n in NAMES]
+        ax.legend(handles=handles, fontsize=8, loc="best")
+        plt.tight_layout()
+
+        out = fig_dir / f"ic_{idx+1:02d}.png"
+        plt.savefig(out, dpi=130, bbox_inches="tight")
+        plt.close()
+        statuses = ["✓" if not np.isnan(r.time_to_goal) else "✗" for r in results]
+        print(f"  {idx+1:2d}/10  ρ={rho0:.1f}  α={alpha0:+.2f}  "
+              f"Lya:{statuses[0]} PD:{statuses[1]} MPC:{statuses[2]}  → {out.name}")
+
+    print("Done.")
+
+
 if __name__ == "__main__":
-    plot_trajectories()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--grid", action="store_true", help="Generate 10-IC grid instead of demo")
+    parser.add_argument("--n", type=int, default=10, help="Number of ICs for --grid")
+    args = parser.parse_args()
+    if args.grid:
+        plot_ic_grid(n=args.n)
+    else:
+        plot_trajectories()

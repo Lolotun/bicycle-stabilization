@@ -27,7 +27,7 @@ pip install -r requirements.txt
 bash run_project.sh
 ```
 
-`run_project.sh` runs the batch experiment → boxplot → trajectory plots → pygame animation.
+`run_project.sh` runs the batch experiment → boxplot → trajectory plots → multi-trajectory comparison → pygame animation.
 
 ## Repository Structure
 
@@ -42,6 +42,7 @@ bash run_project.sh
 | `src/batch.py` | 200-IC batch runner, saves `results/batch_results.pkl` |
 | `src/stats_plot.py` | Boxplot comparison of metrics |
 | `src/traj_plot.py` | 2-D trajectory + time-series plots for one demo IC |
+| `src/multi_traj_plot.py` | 20 trajectories per controller on one figure, coloured by $\|\alpha_0\|$ |
 | `src/animate.py` | Pygame real-time animation |
 | `THEORY.md` | Full mathematical derivations |
 
@@ -54,8 +55,13 @@ python3 -m src.batch
 # Boxplot: figures/boxplot_comparison.png
 python3 -m src.stats_plot
 
-# Trajectory + time-series: figures/trajectory_2d.png, trajectory_timeseries.png
+# Single demo IC — 2D path + time-series: figures/trajectory_2d.png, trajectory_timeseries.png
+# Demo IC is set in configs/default.yaml → demo.ic
 python3 -m src.traj_plot
+
+# 20 random ICs per controller (3 subplots): figures/multi_trajectories.png
+# Colour = initial heading error |α₀| — shows which ICs are hard (red ≈ π, vehicle pointing away)
+python3 -m src.multi_traj_plot
 
 # Animation — choose controller with argument or keyboard
 python3 -m src.animate lyapunov   # default
@@ -83,7 +89,8 @@ mpc:
 
 | File | Description |
 |------|-------------|
-| `figures/boxplot_comparison.png` | Side-by-side boxplots: path length, speed, angular rate, time to goal |
-| `figures/trajectory_2d.png` | 2-D paths for all three controllers from demo IC |
-| `figures/trajectory_timeseries.png` | $\rho(t)$, $\theta(t)$, $v(t)$, $\delta(t)$ time series |
+| `figures/boxplot_comparison.png` | Side-by-side boxplots: path length, speed, angular rate, time to goal (200 ICs) |
+| `figures/multi_trajectories.png` | **20 trajectories per controller**, coloured by $\|\alpha_0\|$ — key visual comparison |
+| `figures/trajectory_2d.png` | 2-D paths for all three controllers from one demo IC |
+| `figures/trajectory_timeseries.png` | $\rho(t)$, $\theta(t)$, $v(t)$, $\delta(t)$ time series for demo IC |
 | `figures/animation_preview_*.png` | First-frame screenshots for each controller |
