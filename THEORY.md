@@ -43,7 +43,7 @@ $$\dot{x} = v \cos\theta, \quad \dot{y} = v \sin\theta, \quad \dot{\theta} = \fr
 
 Define polar coordinates centred at the goal:
 
-$$\rho = \sqrt{x^2 + y^2}, \qquad \alpha = \operatorname{atan2}(-y, -x) - \theta \pmod{[-\pi,\pi]}$$
+$$\rho = \sqrt{x^2 + y^2}, \qquad \alpha = \text{atan2}(-y, -x) - \theta \pmod{[-\pi,\pi]}$$
 
 $\rho$ is the Euclidean distance to the goal; $\alpha$ is the signed angular error between the direction toward the goal and the current heading. $\alpha = 0$ means the vehicle is pointing directly at the origin.
 
@@ -59,7 +59,7 @@ Along trajectories: $\dot{V} = \rho\dot{\rho} + \alpha\dot{\alpha}$, where $\dot
 
 Choosing $v = k_\rho \rho \cos\alpha$ and $\omega = k_\alpha \alpha + k_\rho \sin\alpha\cos\alpha$ gives:
 
-$$\dot{V} = -k_\rho \rho^2 \cos^2\!\alpha - k_\alpha \alpha^2 \le 0$$
+$$\dot{V} = -k_\rho \rho^2 \cos^2\alpha - k_\alpha \alpha^2 \le 0$$
 
 for $k_\rho, k_\alpha > 0$. By LaSalle's invariance principle, all trajectories converge to $\{\dot{V}=0\} = \{(0,0)\}$, proving global asymptotic stability on $\{\rho > 0\}$.
 
@@ -67,7 +67,7 @@ for $k_\rho, k_\alpha > 0$. By LaSalle's invariance principle, all trajectories 
 
 The unconstrained law produces $v < 0$ when $|\alpha| > \pi/2$ (vehicle pointing away from the goal, so $\cos\alpha < 0$). Under the forward-only constraint we replace the velocity command by:
 
-$$v^* = \max\!\bigl(k_\rho \rho \cos\alpha,\; v_{\min}\bigr)$$
+$$v^* = \max\left(k_\rho \rho \cos\alpha,\; v_{\min}\right)$$
 
 **Effect on stability.** Saturating $v$ to $v_{\min} > 0$ breaks the direct $\dot{V} \le 0$ proof because for $|\alpha| > \pi/2$:
 
@@ -94,7 +94,7 @@ The PD controller is a heuristic design with no formal stability guarantee.
 
 **Error signals:**
 
-$$\rho = \sqrt{x^2+y^2}, \qquad e_\theta = \operatorname{atan2}(-y,-x) - \theta \pmod{[-\pi,\pi]}$$
+$$\rho = \sqrt{x^2+y^2}, \qquad e_\theta = \text{atan2}(-y,-x) - \theta \pmod{[-\pi,\pi]}$$
 
 **Control law** ($v \ge 0$, $k_{p,v}=1.2$, $k_{p,\omega}=2.5$, $k_{d,\omega}=0.4$):
 
@@ -124,9 +124,9 @@ The key design decision is the **choice of cost function**. A naive Cartesian co
 
 The remedy is to replace the Cartesian cost with the **polar (Lyapunov-based) cost**:
 
-$$J = \sum_{k=0}^{N-1}\!\Bigl[Q_\rho\,\rho_k^2 + Q_\alpha\,\alpha_k^2 + R_v v_k^2 + R_\delta\delta_k^2\Bigr] + Q_{\rho,f}\,\rho_N^2 + Q_{\alpha,f}\,\alpha_N^2$$
+$$J = \sum_{k=0}^{N-1} \left[ Q_\rho\,\rho_k^2 + Q_\alpha\,\alpha_k^2 + R_v v_k^2 + R_\delta\delta_k^2 \right] + Q_{\rho,f}\,\rho_N^2 + Q_{\alpha,f}\,\alpha_N^2$$
 
-where $\rho_k = \sqrt{x_k^2+y_k^2}$ and $\alpha_k = \operatorname{atan2}(-y_k,-x_k) - \theta_k$ are evaluated at each predicted state.
+where $\rho_k = \sqrt{x_k^2+y_k^2}$ and $\alpha_k = \text{atan2}(-y_k,-x_k) - \theta_k$ are evaluated at each predicted state.
 
 **Why this works.** The $Q_\alpha\alpha_k^2$ terms provide a direct gradient signal toward reducing heading error, even within a short horizon. When $|\alpha_0| > \pi/2$, the optimizer sees that applying maximum steering immediately reduces $\alpha_1^2 < \alpha_0^2$, giving a cost decrease even if $\rho$ increases slightly. The vehicle is thus driven to align its heading first, then approach the goal — exactly the two-phase behaviour derived analytically for the Lyapunov controller.
 
