@@ -67,24 +67,24 @@ for $k_\rho, k_\alpha > 0$. By LaSalle's invariance principle, all trajectories 
 
 The unconstrained law produces $v < 0$ when $|\alpha| > \pi/2$ (vehicle pointing away from the goal, so $\cos\alpha < 0$). Under the forward-only constraint we replace the velocity command by:
 
-$$v^* = \max\left(k_\rho \rho \cos\alpha,\; v_{\min}\right)$$
+$$v^{*} = \max\left(k_\rho \rho \cos\alpha,\; v_{\min}\right)$$
 
 **Effect on stability.** Saturating $v$ to $v_{\min} > 0$ breaks the direct $\dot{V} \le 0$ proof because for $|\alpha| > \pi/2$:
 
-$$\dot\rho = -v^*\cos\alpha = -v_{\min}\cos\alpha > 0 \quad \Rightarrow \quad \rho \text{ temporarily increases.}$$
+$$\dot\rho = -v^{*}\cos\alpha = -v_{\min}\cos\alpha > 0 \quad \Rightarrow \quad \rho \text{ temporarily increases.}$$
 
 However, the heading error $\alpha$ now decreases at rate:
 
-$$\dot\alpha = -\frac{v^*}{L}\tan\delta + \frac{v^*}{\rho}\sin\alpha\cos\alpha$$
+$$\dot\alpha = -\frac{v^{*}}{L}\tan\delta + \frac{v^{*}}{\rho}\sin\alpha\cos\alpha$$
 
-With $|\delta|$ saturated to $\delta_{\max}$, $\alpha$ rotates at $|\dot\alpha| \approx v_{\min}/L \cdot \tan\delta_{\max} > 0$ toward the half-plane $|\alpha| < \pi/2$. Once $|\alpha| \le \pi/2$, we re-enter the regime where $v^* = k_\rho\rho\cos\alpha > 0$ and the original $\dot{V} \le 0$ proof applies. In other words, the system has two phases:
+With $|\delta|$ saturated to $\delta_{\max}$, $\alpha$ rotates at $|\dot\alpha| \approx v_{\min}/L \cdot \tan\delta_{\max} > 0$ toward the half-plane $|\alpha| < \pi/2$. Once $|\alpha| \le \pi/2$, we re-enter the regime where $v^{*} = k_\rho\rho\cos\alpha > 0$ and the original $\dot{V} \le 0$ proof applies. In other words, the system has two phases:
 
 1. **Alignment phase** ($|\alpha| > \pi/2$): vehicle drives slowly in a tight arc at $v_{\min}$, reducing $|\alpha|$ at the cost of a small $\rho$ increase.
 2. **Approach phase** ($|\alpha| \le \pi/2$): original Lyapunov law recovers, $\dot V \le 0$, and the system converges.
 
 The transition from phase 1 to phase 2 is guaranteed in finite time (bounded rotation rate). Phase 2 convergence is guaranteed by LaSalle. Therefore the modified controller retains global asymptotic convergence, though the formal $\dot V \le 0$ bound does not hold uniformly.
 
-The steering angle satisfies $\delta = \arctan(L\omega / (v^* + \varepsilon))$, clipped to $\pm\delta_{\max}$.
+The steering angle satisfies $\delta = \arctan(L\omega / (v^{*} + \varepsilon))$, clipped to $\pm\delta_{\max}$.
 
 ---
 
