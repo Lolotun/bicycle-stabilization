@@ -26,7 +26,7 @@ $$\dot{x} = v \cos\theta, \quad \dot{y} = v \sin\theta, \quad \dot{\theta} = \fr
 
 Define polar coordinates centred at the goal:
 
-$$\rho = \sqrt{x^2 + y^2}, \qquad \alpha = \operatorname{atan2}(-y, -x) - \theta \pmod{[-\pi,\pi]}$$
+$$\rho = \sqrt{x^2 + y^2}, \qquad \alpha = \mathop{\mathrm{atan2}}(-y,\,-x) - \theta \pmod{[-\pi,\,\pi]}$$
 
 $\rho$ is the Euclidean distance to the goal; $\alpha$ is the signed angular error between the direction toward the goal and the current heading. $\alpha = 0$ means the vehicle is pointing directly at the origin.
 
@@ -77,7 +77,7 @@ The PD controller is a heuristic design with no formal stability guarantee.
 
 **Error signals:**
 
-$$\rho = \sqrt{x^2+y^2}, \qquad e_\theta = \operatorname{atan2}(-y,-x) - \theta \pmod{[-\pi,\pi]}$$
+$$\rho = \sqrt{x^2+y^2}, \qquad e_\theta = \mathop{\mathrm{atan2}}(-y,\,-x) - \theta \pmod{[-\pi,\,\pi]}$$
 
 **Control law** ($v \ge 0$, $k_{p,v}=1.2$, $k_{p,\omega}=2.5$, $k_{d,\omega}=0.4$):
 
@@ -109,7 +109,7 @@ The remedy is to replace the Cartesian cost with the **polar (Lyapunov-based) co
 
 $$J = \sum_{k=0}^{N-1}\!\Bigl[Q_\rho\,\rho_k^2 + Q_\alpha\,\alpha_k^2 + R_v v_k^2 + R_\delta\delta_k^2\Bigr] + Q_{\rho,f}\,\rho_N^2 + Q_{\alpha,f}\,\alpha_N^2$$
 
-where $\rho_k = \sqrt{x_k^2+y_k^2}$ and $\alpha_k = \operatorname{atan2}(-y_k,-x_k) - \theta_k$ are evaluated at each predicted state.
+where $\rho_k = \sqrt{x_k^2+y_k^2}$ and $\alpha_k = \mathop{\mathrm{atan2}}(-y_k,\,-x_k) - \theta_k$ are evaluated at each predicted state.
 
 **Why this works.** The $Q_\alpha\alpha_k^2$ terms provide a direct gradient signal toward reducing heading error, even within a short horizon. When $|\alpha_0| > \pi/2$, the optimizer sees that applying maximum steering immediately reduces $\alpha_1^2 < \alpha_0^2$, giving a cost decrease even if $\rho$ increases slightly. The vehicle is thus driven to align its heading first, then approach the goal — exactly the two-phase behaviour derived analytically for the Lyapunov controller.
 
